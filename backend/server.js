@@ -13,7 +13,7 @@ const app = express();
 
 const isDevelopment = process.env.NODE_ENV !== "production";
 
-const allowedOrigins = "https://academy-paltforme-sfmv.vercel.app"
+const allowedOrigins = process.env.FRONTEND_URL
   .split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);
