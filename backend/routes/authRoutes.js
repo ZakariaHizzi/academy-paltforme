@@ -1,7 +1,11 @@
 const express = require('express');
 const { login } = require('../controllers/authController');
+const { trustProxy, authLimiter } = require('../middleware/rateLimiter');
+const { securityMiddleware } = require('../middleware/security');
 
 const router = express.Router();
+
+router.use(trustProxy, authLimiter, ...securityMiddleware);
 
 router.post('/login', login);
 

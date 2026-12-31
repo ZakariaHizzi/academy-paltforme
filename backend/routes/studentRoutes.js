@@ -1,5 +1,7 @@
 const express = require('express');
 const { verifyToken, authorizeRoles } = require('../middleware/authMiddleware');
+const { trustProxy, apiLimiter } = require('../middleware/rateLimiter');
+const { securityMiddleware } = require('../middleware/security');
 const {
   listStudents,
   getStudentProfile,
@@ -9,6 +11,8 @@ const {
 } = require('../controllers/studentController');
 
 const router = express.Router();
+
+router.use(trustProxy, apiLimiter, ...securityMiddleware);
 
 router.get('/', verifyToken, authorizeRoles('director'), listStudents);
 
