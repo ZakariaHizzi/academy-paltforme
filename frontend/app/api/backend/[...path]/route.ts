@@ -10,15 +10,7 @@ import {
 
 export const runtime = "nodejs";
 
-function getBackendUrl(): string {
-  const raw = process.env.BACKEND_URL?.trim();
-
-  if (!raw) {
-    throw new Error("BACKEND_URL is not configured.");
-  }
-
-  return raw.replace(/\/+$/, "");
-}
+const BACKEND_URL = "https://academy-paltforme-backend.vercel.app" ;
 
 const BACKEND_TIMEOUT_MS = 15_000;
 
@@ -138,16 +130,16 @@ async function proxyRequest(
 
   const method = request.method.toUpperCase();
   const hasBody = method !== "GET" && method !== "HEAD";
+  const targetUrl = `${BACKEND_URL}/api/${path
+    .map((segment) => encodeURIComponent(segment))
+    .join("/")}${new URL(request.url).search}`;
+
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), BACKEND_TIMEOUT_MS);
 
   let upstream: Response;
 
   try {
-    const targetUrl = `${getBackendUrl()}/api/${path
-      .map((segment) => encodeURIComponent(segment))
-      .join("/")}${new URL(request.url).search}`;
-
     upstream = await fetch(targetUrl, {
       method,
       headers,
@@ -157,8 +149,6 @@ async function proxyRequest(
       signal: controller.signal,
     });
   } catch (error) {
-    console.error("Backend proxy request failed:", error);
-
     if (error instanceof Error && error.name === "AbortError") {
       return NextResponse.json(
         { message: "The API request timed out." },

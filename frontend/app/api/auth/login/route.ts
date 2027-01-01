@@ -12,15 +12,7 @@ import { isUserRole } from "@/lib/types";
 
 export const runtime = "nodejs";
 
-function getBackendUrl(): string {
-  const raw = process.env.BACKEND_URL?.trim();
-
-  if (!raw) {
-    throw new Error("BACKEND_URL is not configured.");
-  }
-
-  return raw.replace(/\/+$/, "");
-}
+const BACKEND_URL = process.env.BACKEND_URL;
 
 type BackendLoginResponse = {
   token?: string;
@@ -64,7 +56,7 @@ export async function POST(request: Request) {
   let upstream: Response;
 
   try {
-    upstream = await fetch(`${getBackendUrl()}/api/auth/login`, {
+    upstream = await fetch(`${BACKEND_URL}/api/auth/login`, {
       method: "POST",
       cache: "no-store",
       headers: upstreamHeaders,
@@ -73,9 +65,7 @@ export async function POST(request: Request) {
         password: body.password,
       }),
     });
-  } catch (error) {
-    console.error("Authentication upstream request failed:", error);
-
+  } catch {
     return NextResponse.json(
       { message: "Authentication service is unavailable." },
       { status: 502 },

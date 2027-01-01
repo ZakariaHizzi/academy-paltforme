@@ -13,16 +13,10 @@ const connectDB = async () => {
     return cached.conn;
   }
 
-  const mongoURI =
-    process.env.MONGO_URL ||
-    process.env.MONGO_URI ||
-    process.env.MONGODB_URI ||
-    process.env.DATABASE_URL;
+  const mongoURI = process.env.MONGO_URL || process.env.MONGO_URI;
 
   if (!mongoURI) {
-    throw new Error(
-      "MONGO_URL (or MONGO_URI / MONGODB_URI / DATABASE_URL) is not configured",
-    );
+    throw new Error("MONGO_URL (or MONGO_URI) is not configured");
   }
 
   if (!cached.promise) {
