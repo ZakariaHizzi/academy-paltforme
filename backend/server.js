@@ -13,7 +13,7 @@ const app = express();
 
 const isDevelopment = process.env.NODE_ENV !== "production";
 
-const allowedOrigins = process.env.FRONTEND_URL
+const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:3000")
   .split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);

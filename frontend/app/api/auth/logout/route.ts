@@ -8,11 +8,19 @@ import {
 
 export const runtime = "nodejs";
 
-const BACKEND_URL = process.env.BACKEND_URL;
+function getBackendUrl(): string {
+  const raw = process.env.BACKEND_URL?.trim();
+
+  if (!raw) {
+    throw new Error("BACKEND_URL is not configured.");
+  }
+
+  return raw.replace(/\/+$/, "");
+}
 
 export async function POST() {
   try {
-    await fetch(`${BACKEND_URL}/api/auth/logout`, {
+    await fetch(`${getBackendUrl()}/api/auth/logout`, {
       method: "POST",
       cache: "no-store",
       headers: {
